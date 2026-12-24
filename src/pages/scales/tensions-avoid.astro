@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="02 テンションとアボイド — TONAL FIELD"
+  description="短九度のうなり、オクターブ間隔による回避、ドミナント上のオルタードテンションまでを深く読むレッスン。"
+>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
+
+  <article class="scroll-essay">
+    <nav class="back"><a href="/scales">← レッスン一覧</a></nav>
+
+    <header class="chapter-opening">
+      <p class="kicker">CHAPTER 02 · DEEP READING</p>
+      <h1>コードトーン・テンション・アボイド</h1>
+      <p class="deck">
+        アボイドノートは「音階の外にある禁忌」ではありません。
+        コードトーンと<strong>半音（短九度）のうなり</strong>を生む位置関係そのものを指しています。
+      </p>
+    </header>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 01 · 骨格と輪郭</span>
+      <h2>Chord Tone は「時間軸の杭」を打つ</h2>
+      <p>
+        1・3・5・7度は、聴き手が和音の居場所を見失わないための杭です。
+        とくに3度はメジャーとマイナーの分岐点なので、ここを濁らせると進行全体の意図が曖昧になります。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 02 · 色彩の拡張</span>
+      <h2>Available Tension は「和音を壊さず温度を上げる」</h2>
+      <p>
+        9th・♯11・13th は、コードトーンと長二度や完全五度の関係を取りやすく、
+        上声に置いても「別コードに聴こえる」手前まで響きを広げられます。
+      </p>
+      <p>
+        ただし、テンションを同時に3つ4つ積み上げると、どの音が主役か分からなくなり、
+        かえってメロディの輪郭が痩せることがあります。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 03 · 音響学的な理由</span>
+      <h2>アボイドの正体は「短九度の摩擦」</h2>
+      <p>
+        <code>Cmaj7</code> 上の <code>F</code> が嫌われやすいのは、構成音の <code>E</code>（長三度）と半音で接するからです。
+        オクターブを上げても短九度（13半音）のうなりは残り、着地したい瞬間にざらつきが出ます。
+      </p>
+      <p>
+        逆に <code>Fmaj7</code> 上の <code>B</code>（♯11）は、ルート <code>F</code> から増四度離れており、
+        短九度の直接的な摩擦を避けられるため「使えるテンション」として扱われます。
+      </p>
+
+      <aside class="whisper-audio">
+        <span>補助: Cmaj7 と F 音の衝突を聴く</span>
+        <button type="button" id="play-avoid">再生</button>
+      </aside>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 04 · 拍と音価のコントロール</span>
+      <h2>「伸ばす音」と「通り過ぎる音」を切り分ける</h2>
+      <p>
+        アボイドを扱ううえで一番実用的な基準は、<strong>音程表ではなく拍の長さ</strong>です。
+        小節の頭で全音符として伸ばすなら避け、8分音符のスケール下行で一瞬だけ踏むなら「摩擦のアクセント」になります。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 05 · ドミナントの例外則</span>
+      <h2>V7 では「アボイドをずらして」緊張を作る</h2>
+      <p>
+        属七和音（<code>G7</code>）では、素直な <code>11th</code>（C）は 3度（B）とぶつかりますが、
+        半音上げて <code>♯11</code> にしたり、<code>♭9 / ♯9 / ♭13</code> を選んだりすることで、
+        解決へ向かう圧力を意図的に研ぎ澄ませることができます。
+      </p>
+    </section>
+
+    <footer class="chapter-footer">
+      <a href="/scales/functions">← 01 機能和声</a>
+      <a class="next" href="/scales/modes">03 7つのモードへ →</a>
+    </footer>
+  </article>
+
+  <script>
+    import { buildDiatonicChords } from '../../lib/theory';
+    import { getAudioEngine } from '../../lib/audioEngine';
+
+    const engine = getAudioEngine();
+    const cMajor = buildDiatonicChords(0, 'major', 4)[0];
+    const bar = document.getElementById('read-progress');
+
+    const updateProgress = () => {
+      if (!bar) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = `${max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    document.getElementById('play-avoid')?.addEventListener('click', () => {
+      engine.stopAll();
+      engine.playChord(cMajor.seventhVoicingMidi, { tension: 0.12, durationSec: 1.35 });
+      window.setTimeout(() => engine.playNote(cMajor.rootMidi + 5, 0.7, 0.45), 420);
+    });
+
+    window.addEventListener('pagehide', () => engine.stopAll());
+  </script>
+
+  <style>
+    .progress-track { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 40; }
+    .progress-bar { height: 100%; width: 0%; background: rgb(var(--key-rgb)); }
+    .scroll-essay { max-width: 62ch; margin: 0 auto; padding: 2rem 0 5rem; }
+    .back a { color: var(--muted); text-decoration: none; font-size: 0.86rem; }
+    .chapter-opening { padding: 2.2rem 0 3.5rem; border-bottom: 1px solid var(--border); }
+    .kicker { margin: 0 0 0.8rem; font-size: 0.75rem; letter-spacing: 0.18em; color: var(--accent-sd); }
+    h1 { margin: 0 0 1.2rem; font-size: clamp(1.9rem, 4.5vw, 2.75rem); line-height: 1.2; }
+    .deck { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
+    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .depth { display: block; font-size: 0.74rem; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.55rem; }
+    .prose-block h2 { margin: 0 0 1.1rem; font-size: 1.42rem; }
+    .prose-block p { margin: 0 0 1.3rem; color: var(--muted); font-size: 1rem; line-height: 2.02; }
+    .prose-block p:last-child { margin-bottom: 0; }
+    .prose-block code { color: var(--text); }
+    .whisper-audio {
+      margin-top: 1.8rem; padding: 1rem 1.2rem; border-radius: var(--radius-md);
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.88rem; color: var(--muted);
+    }
+    .whisper-audio button {
+      background: var(--panel-elevated); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;
+    }
+    .chapter-footer { padding-top: 3rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .chapter-footer a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+    .chapter-footer a.next { color: var(--text); font-weight: 600; }
+  </style>
+</BaseLayout>

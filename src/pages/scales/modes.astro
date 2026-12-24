@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const modes = [
+  {
+    deg: 1,
+    name: 'Ionian',
+    sig: '基準の明るさ',
+    body: '最も素直なメジャーの響き。4度を伸ばしすぎなければ土台として迷いません。',
+    deep: '長三度と長七度の枠が強く、調性の中心を最も明確に保ちます。メロディに装飾を足すほど、基準の安定感が際立ちます。',
+  },
+  {
+    deg: 2,
+    name: 'Dorian',
+    sig: '自然6度の浮遊',
+    body: 'マイナーでありながら暗く沈みきらない音階。都市的なグルーヴや中間地帯に向きます。',
+    deep: '自然短音階（Aeolian）の ♭6 を持ち上げることで、悲哀よりも「乾いた推進力」が生まれます。ワンコードの循環でも飽きにくいモードです。',
+  },
+  {
+    deg: 3,
+    name: 'Phrygian',
+    sig: '♭9 の陰影',
+    body: '先頭から半音落ちる緊張感。長く留まるより、経過的な色付けとして効きます。',
+    deep: 'ルートのすぐ上に短二度（♭9）があるため、西洋和声の解決感からは少し外れた影が差します。リフの頭や緊張の挿し色に留めるのが自然です。',
+  },
+  {
+    deg: 4,
+    name: 'Lydian',
+    sig: '♯11 の開放',
+    body: 'アボイドが少なく伸びやか。視界が一気に開けるような浮遊感を作れます。',
+    deep: '増四度（♯11）が導音のような上向きの光を作り、Ionian よりも「宙に浮かぶ明るさ」になります。アボイドが少ないため、パッドやロングトーンとも相性が良いです。',
+  },
+  {
+    deg: 5,
+    name: 'Mixolydian',
+    sig: '♭7 の推進力',
+    body: 'メジャー三和音に落ち着いた牽引力を与えます。解決手前の自然な橋渡しです。',
+    deep: '長三度と短七度が同居することで、強い終止感よりも「前へ送り出す」ニュアンスが勝ちます。ロックやブルースでトニック自体に使うと、少し野太い土台になります。',
+  },
+  {
+    deg: 6,
+    name: 'Aeolian',
+    sig: '自然短音階',
+    body: '内省的で切ない基準。歌の哀愁をそのまま言葉にするような手触りがあります。',
+    deep: '導音を持たないため、ドラマチックな解決よりも「しみじみとした着地」に向きます。サビの感情を一度受け止める器として機能します。',
+  },
+  {
+    deg: 7,
+    name: 'Locrian',
+    sig: '♭5 の不安定',
+    body: '着地を拒む響き。留まらず、緊張のピークを短く通過させるための音階です。',
+    deep: '減五度と短二度が同時に重なるため、単独でスケールを鳴らし切っても「終わっていない感覚」が残ります。半音階的な経過やブリッジの繋ぎとして扱うのが現実的です。',
+  },
+];
+---
+
+<BaseLayout
+  title="03 7つのモード — TONAL FIELD"
+  description="Ionian から Locrian までの特徴音程と、平行調との違い・実戦での重心移動を深く読むレッスン。"
+>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
+
+  <article class="scroll-essay">
+    <nav class="back"><a href="/scales">← レッスン一覧</a></nav>
+
+    <header class="chapter-opening">
+      <p class="kicker">CHAPTER 03 · DEEP READING</p>
+      <h1>7つのモードとキャラクター</h1>
+      <p class="deck">
+        鍵盤の白鍵をどこから始めるかを変えるだけで、同じ音の集まりが別の物語になります。
+        各モードの「表面の印象」と「内側の音程差」を一段ずつ掘り下げます。
+      </p>
+    </header>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 01 · 構造の前提</span>
+      <h2>「同じ音」なのに「別のモード」になる理由</h2>
+      <p>
+        モードは音階の集合そのものではなく、<strong>どの音を重心（ルート）として耳に記憶させるか</strong>の操作です。
+        伴奏のベースが <code>C</code> のままでは、どんなモードを弾いても耳は <code>C</code> を中心に解釈し直してしまいます。
+      </p>
+    </section>
+
+    {
+      modes.map((m, i) => (
+        <section class="prose-block">
+          <span class="step-no">0{i + 1} · {m.sig}</span>
+          <h2>{m.name}</h2>
+          <p>{m.body}</p>
+          <p>{m.deep}</p>
+          <aside class="whisper-audio">
+            <span>補助: {m.name} の上昇スケールを聴く</span>
+            <button type="button" class="play-mode" data-deg={m.deg}>再生</button>
+          </aside>
+        </section>
+      ))
+    }
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 08 · 比較の軸</span>
+      <h2>3つのメジャー系・3つのマイナー系で整理する</h2>
+      <p>
+        迷ったら、<strong>明るさの軸（Lydian → Ionian → Mixolydian）</strong>と
+        <strong>影の軸（Dorian → Aeolian → Phrygian）</strong>のグラデーションで捉え直してください。
+        Locrian はその外縁にある「不安定の極点」として位置づけると、記憶が混線しません。
+      </p>
+    </section>
+
+    <footer class="chapter-footer">
+      <a href="/scales/tensions-avoid">← 02 テンションとアボイド</a>
+      <a class="next" href="/scales/ii-v-i">04 実践 ii → V → I へ →</a>
+    </footer>
+  </article>
+
+  <script>
+    import { buildDiatonicChords } from '../../lib/theory';
+    import { getAudioEngine } from '../../lib/audioEngine';
+
+    const engine = getAudioEngine();
+    const chords = buildDiatonicChords(0, 'major', 4);
+    const bar = document.getElementById('read-progress');
+
+    const updateProgress = () => {
+      if (!bar) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = `${max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    document.querySelectorAll<HTMLButtonElement>('.play-mode').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chord = chords.find((c) => c.degree === Number(btn.dataset.deg)) ?? chords[0];
+        engine.stopAll();
+        const notes = chord.scale.intervals.map((o) => chord.rootMidi + o);
+        notes.push(chord.rootMidi + 12);
+        engine.playScale(notes, { noteDurationSec: 0.24, stepSec: 0.19 });
+      });
+    });
+
+    window.addEventListener('pagehide', () => engine.stopAll());
+  </script>
+
+  <style>
+    .progress-track { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 40; }
+    .progress-bar { height: 100%; width: 0%; background: rgb(var(--key-rgb)); }
+    .scroll-essay { max-width: 62ch; margin: 0 auto; padding: 2rem 0 5rem; }
+    .back a { color: var(--muted); text-decoration: none; font-size: 0.86rem; }
+    .chapter-opening { padding: 2.2rem 0 3.5rem; border-bottom: 1px solid var(--border); }
+    .kicker { margin: 0 0 0.8rem; font-size: 0.75rem; letter-spacing: 0.18em; color: var(--accent-d); }
+    h1 { margin: 0 0 1.2rem; font-size: clamp(1.9rem, 4.5vw, 2.75rem); line-height: 1.2; }
+    .deck { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
+    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .depth, .step-no { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.55rem; letter-spacing: 0.08em; }
+    .prose-block h2 { margin: 0 0 1.05rem; font-size: 1.45rem; }
+    .prose-block p { margin: 0 0 1.25rem; color: var(--muted); font-size: 1rem; line-height: 2.02; }
+    .prose-block p:last-child { margin-bottom: 0; }
+    .whisper-audio {
+      margin-top: 1.8rem; padding: 1rem 1.2rem; border-radius: var(--radius-md);
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.88rem; color: var(--muted);
+    }
+    .whisper-audio button {
+      background: var(--panel-elevated); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;
+    }
+    .chapter-footer { padding-top: 3rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .chapter-footer a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+    .chapter-footer a.next { color: var(--text); font-weight: 600; }
+  </style>
+</BaseLayout>

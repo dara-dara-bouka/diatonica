@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildDiatonicChords } from '../../lib/theory';
+
+const chords = buildDiatonicChords(0, 'major', 4);
+---
+
+<BaseLayout
+  title="01 機能和声 — TONAL FIELD"
+  description="トニック・サブドミナント・ドミナントの物理的根拠、代理和音、借用和音による重力歪みまでを深く読むレッスン。"
+>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
+
+  <article class="scroll-essay">
+    <nav class="back"><a href="/scales">← レッスン一覧</a></nav>
+
+    <header class="chapter-opening">
+      <p class="kicker">CHAPTER 01 · DEEP READING</p>
+      <h1>機能和声（T / SD / D）とダイアトニック</h1>
+      <p class="deck">
+        機能和声は「暗記すべき分類表」ではなく、音程の摩擦と解決のベクトルをまとめた地図です。
+        ここでは三和音・七の和音の構造から、代理和音、借用和音による重力歪みまで4段階深く潜ります。
+      </p>
+    </header>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 01 · 摩擦の正体</span>
+      <h2>なぜ「帰着・展開・牽引」が生まれるのか</h2>
+      <p>
+        メジャースケール上の和音に差が出る最大の理由は、<strong>長三度・短三度・減五度（トライトーン）</strong>の配置です。
+        とくに <code>V7</code> に含まれる3度（B）と7度（F）の増四度／減五度は、耳に「そのまま止まらないでほしい」という強い要求を作ります。
+      </p>
+      <p>
+        反対に <code>Imaj7</code> はルートと5度の完全五度に加え、長七度の内向的な響きが枠を作り、
+        「ここへ戻ってくれば呼吸が整う」という基準点になります。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 02 · 共通音による代理</span>
+      <h2>代理和音は「完全な別物」ではなく「影武者」</h2>
+      <p>
+        <code>I</code>（C E G）と <code>vi</code>（A C E）は構成音の3分の2を共有しています。
+        つまり <code>V → vi</code> の偽終止は、耳からすると「解決に失敗した」のではなく、
+        <strong>重力の着地点を1オクターブ下の影武者へすり替えた</strong>感覚に近いのです。
+      </p>
+      <p>
+        <code>iii</code>（E G B）も <code>I</code> と2音を共有しますが、ルートが <code>E</code> に落ちることで
+        「帰ってきたのに、まだ少し外側に立っている」という浮遊感を残します。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 03 · ベースと上声の分離</span>
+      <h2>「機能」はコード名ではなく低音と声部の関係で決まる</h2>
+      <p>
+        同じ <code>IV</code>（Fmaj7）でも、ベースが <code>F</code> なら開けたサブドミナントですが、
+        ベースを <code>G</code> に乗せた分数コード（<code>F/G</code> や <code>Gsus4</code>）にすると、一気にドミナントの牽引力を帯びます。
+      </p>
+      <p>
+        機能和声を学ぶときは、コード記号のラベルだけでなく
+        <strong>「いま一番低い音はどこにあるか」「導音（B→C）がどこに置かれているか」</strong>を分けて見ると見通しが良くなります。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 04 · 平行調からの侵入</span>
+      <h2>借用和音（モーダル・インターチェンジ）で重力を歪ませる</h2>
+      <p>
+        同主短調（C Major に対する C Minor）から <code>♭VI</code>（Abmaj7）や <code>iv</code>（Fm7）を借りてくると、
+        ダイアトニックの重力場が急に冷えたり、映画のワンシーンのように重くなったりします。
+      </p>
+      <p>
+        重要なのは、借りてきた瞬間だけ「別の重力圏」に足を踏み入れても、
+        <code>G7</code> や <code>C</code> へ戻るときの<strong>半音階的な着地（Ab→G、Eb→E）</strong>が滑らかであることです。
+      </p>
+
+      <aside class="whisper-audio">
+        <span>補助: I → IV → V → I の基本重力を一度だけ確認</span>
+        <button type="button" id="play-cadence">再生</button>
+      </aside>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 05 · 実戦の判断</span>
+      <h2>「機能を使わない」という選択ができるようになる</h2>
+      <p>
+        現代のポップスやループ主体の楽曲では、T→SD→D→T の進行形が明確に現れないこともあります。
+        それでも機能和声が無駄にならないのは、<strong>「いま緊張を溜めているのか、解放しているのか」</strong>を言葉で説明できるからです。
+      </p>
+      <div class="strip">
+        {
+          chords.map((c) => (
+            <button type="button" class="node" data-deg={c.degree}>
+              <span>{c.function}</span>
+              <strong>{c.roman}</strong>
+              <small>{c.seventhSymbol}</small>
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <footer class="chapter-footer">
+      <a href="/scales">← 一覧へ</a>
+      <a class="next" href="/scales/tensions-avoid">02 テンションとアボイドへ →</a>
+    </footer>
+  </article>
+
+  <script>
+    import { buildDiatonicChords } from '../../lib/theory';
+    import { getAudioEngine } from '../../lib/audioEngine';
+
+    const engine = getAudioEngine();
+    const chords = buildDiatonicChords(0, 'major', 4);
+    const bar = document.getElementById('read-progress');
+
+    const updateProgress = () => {
+      if (!bar) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    document.querySelectorAll<HTMLButtonElement>('.node').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chord = chords.find((c) => c.degree === Number(btn.dataset.deg));
+        if (!chord) return;
+        engine.playChord(chord.seventhVoicingMidi, { tension: chord.tension, durationSec: 1.0 });
+      });
+    });
+
+    document.getElementById('play-cadence')?.addEventListener('click', () => {
+      engine.stopAll();
+      [1, 4, 5, 1].forEach((deg, i) => {
+        const chord = chords.find((c) => c.degree === deg);
+        if (!chord) return;
+        window.setTimeout(() => {
+          engine.playChord(chord.seventhVoicingMidi, { tension: chord.tension, durationSec: 0.9 });
+        }, i * 660);
+      });
+    });
+
+    window.addEventListener('pagehide', () => engine.stopAll());
+  </script>
+
+  <style>
+    .progress-track { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 40; background: transparent; }
+    .progress-bar { height: 100%; width: 0%; background: rgb(var(--key-rgb)); transition: width 0.08s linear; }
+    .scroll-essay { max-width: 62ch; margin: 0 auto; padding: 2rem 0 5rem; }
+    .back a { color: var(--muted); text-decoration: none; font-size: 0.86rem; }
+    .chapter-opening { padding: 2.2rem 0 3.5rem; border-bottom: 1px solid var(--border); }
+    .kicker { margin: 0 0 0.8rem; font-size: 0.75rem; letter-spacing: 0.18em; color: var(--accent-t); }
+    h1 { margin: 0 0 1.2rem; font-size: clamp(1.9rem, 4.5vw, 2.75rem); line-height: 1.2; }
+    .deck { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
+    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .depth { display: block; font-size: 0.74rem; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.55rem; }
+    .prose-block h2 { margin: 0 0 1.15rem; font-size: 1.42rem; line-height: 1.35; }
+    .prose-block p { margin: 0 0 1.35rem; color: var(--muted); font-size: 1rem; line-height: 2.02; }
+    .prose-block p:last-child { margin-bottom: 0; }
+    .prose-block strong, .prose-block code { color: var(--text); }
+    .whisper-audio {
+      margin-top: 1.8rem; padding: 1rem 1.2rem; border-radius: var(--radius-md);
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.88rem; color: var(--muted);
+    }
+    .whisper-audio button, .node {
+      background: var(--panel-elevated); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .whisper-audio button { padding: 0.4rem 0.9rem; font-size: 0.84rem; }
+    .strip { margin-top: 1.6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 0.55rem; }
+    .node { padding: 0.7rem 0.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; }
+    .node span { font-size: 0.68rem; color: var(--muted); }
+    .node small { font-size: 0.72rem; color: var(--muted); }
+    .chapter-footer {
+      padding-top: 3rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .chapter-footer a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+    .chapter-footer a.next { color: var(--text); font-weight: 600; }
+  </style>
+</BaseLayout>

@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const chapters = [
+  {
+    slug: 'functions',
+    num: '01',
+    title: '機能和声（T / SD / D）とダイアトニック',
+    body: '「なぜ I・IV・V に役割分担があるのか」を、帰着・展開・牽引の3つの重力からひも解きます。',
+    meta: '約5分 · 基礎',
+  },
+  {
+    slug: 'tensions-avoid',
+    num: '02',
+    title: 'コードトーン・テンション・アボイド',
+    body: '骨格音、上声の拡張、そして長居を避けたい音。禁止ルールではなく「拍と長さ」で捉え直します。',
+    meta: '約6分 · 音選び',
+  },
+  {
+    slug: 'modes',
+    num: '03',
+    title: '7つのモードとキャラクター',
+    body: '同じ7音でも重心が動けば手触りが変わります。名前暗記ではなく特徴音程から順に眺めます。',
+    meta: '約8分 · モード',
+  },
+  {
+    slug: 'ii-v-i',
+    num: '04',
+    title: '実践: ii → V → I のスケール切り替え',
+    body: 'SD → D → T の短い循環の中で、スケールをどう引き継ぐか。読み終えたら重力場へ渡します。',
+    meta: '約6分 · 実践',
+  },
+  {
+    slug: 'borrowed-secondary',
+    num: '05',
+    title: '借用和音と二次ドミナント',
+    body: '同主短調からの借用和音とセカンダリー・ドミナントで、ダイアトニックの外側から重力を広げる読み物です。',
+    meta: '約7分 · 拡張',
+  },
+];
+---
+
+<BaseLayout
+  title="スケール＆和声レッスン — TONAL FIELD"
+  description="余白とスクロールを活かした読み物コース。機能和声、テンションとアボイド、7つのモード、II-V-I 実践を順に学びます。"
+>
+  <article class="reading-index">
+    <header class="intro">
+      <p class="kicker">TONAL FIELD · LESSON NOTES</p>
+      <h1>コードスケールを、<br />順番に読み解く。</h1>
+      <p>
+        ここは演奏ツールではなく、静かにスクロールして読むためのノートです。
+        1ページに情報を詰め込まないよう、章ごとにページを分けています。
+      </p>
+    </header>
+
+    <hr class="rule" />
+
+    <ol class="stream">
+      {
+        chapters.map((ch) => (
+          <li class="stream-item">
+            <a href={`/scales/${ch.slug}`}>
+              <span class="num">{ch.num}</span>
+              <div class="copy">
+                <span class="meta">{ch.meta}</span>
+                <h2>{ch.title}</h2>
+                <p>{ch.body}</p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </article>
+
+  <style>
+    .reading-index {
+      max-width: 64ch;
+      margin: 0 auto;
+      padding: 2.5rem 0 4rem;
+    }
+    .intro { margin-bottom: 3rem; }
+    .kicker {
+      margin: 0 0 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--accent-t);
+    }
+    h1 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+    .intro p:last-child {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.95;
+    }
+    .rule {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 0 0 1rem;
+    }
+    .stream { list-style: none; padding: 0; margin: 0; }
+    .stream-item a {
+      display: grid;
+      grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+      gap: 1.25rem;
+      align-items: start;
+      padding: 2.25rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      transition: padding-left 0.2s ease, border-color 0.2s ease;
+    }
+    .stream-item a:hover {
+      padding-left: 1rem;
+      border-bottom-color: rgba(var(--key-rgb), 0.55);
+    }
+    .num {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding-top: 0.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .copy h2 { margin: 0 0 0.65rem; font-size: 1.35rem; line-height: 1.35; }
+    .copy p { margin: 0; color: var(--muted); font-size: 0.96rem; line-height: 1.85; }
+    .arrow { color: var(--muted); font-size: 1.1rem; padding-top: 1.4rem; }
+  </style>
+</BaseLayout>

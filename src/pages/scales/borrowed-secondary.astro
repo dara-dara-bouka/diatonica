@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildDiatonicChords } from '../../lib/theory';
+
+const majorChords = buildDiatonicChords(0, 'major', 4);
+const minorChords = buildDiatonicChords(0, 'minor', 4);
+
+const ivMinor = minorChords.find((c) => c.degree === 4) ?? minorChords[0];
+const flatSix = minorChords.find((c) => c.degree === 6) ?? minorChords[0];
+const vSeven = majorChords.find((c) => c.degree === 5) ?? majorChords[0];
+const viMinor = majorChords.find((c) => c.degree === 6) ?? majorChords[0];
+const oneMajor = majorChords.find((c) => c.degree === 1) ?? majorChords[0];
+---
+
+<BaseLayout
+  title="05 借用和音と二次ドミナント — TONAL FIELD"
+  description="同主短調からの借用和音とセカンダリー・ドミナントで、ダイアトニックの重力場を広げる第5章。"
+>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
+
+  <article class="scroll-essay">
+    <nav class="back"><a href="/scales">← レッスン一覧</a></nav>
+
+    <header class="chapter-opening">
+      <p class="kicker">CHAPTER 05 · DEEP READING</p>
+      <h1>借用和音と二次ドミナント</h1>
+      <p class="deck">
+        4章まででダイアトニック内の重力サイクルを追い終えたら、次は「外から持ち込む引力」です。
+        同主短調の借用和音とセカンダリー・ドミナントが、どこでどう効くのかを4段階深く読みます。
+      </p>
+    </header>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 01 · 平行ではない同主調</span>
+      <h2>借用和音は「同じルートの別世界」から借りる</h2>
+      <p>
+        C Major に対する借用先として最も扱いやすいのは、平行調の A Minor ではなく
+        <strong>同主短調の C Minor</strong> です。主音（C）を共有したまま <code>♭VI</code>（Abmaj7）や
+        <code>iv</code>（Fm7）を差し込むと、調性を見失わずに温度だけが下がります。
+      </p>
+      <p>
+        とくに <code>IV → iv → I</code> の流れは、サブドミナントの明るさを半音沈めてから着地する定番で、
+        サビの余韻やアウトロに静かな重さを残します。
+      </p>
+
+      <aside class="whisper-audio">
+        <span>補助: iv（Fm7）→ I（Cmaj7）の影の着地を聴く</span>
+        <button type="button" id="play-borrowed">再生</button>
+      </aside>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 02 · 仮の引力</span>
+      <h2>二次ドミナントは「途中のコードにも V7 を用意する」</h2>
+      <p>
+        本来の主音（I）だけでなく、途中のダイアトニックコード（たとえば <code>vi</code> や <code>ii</code>）を
+        一時的なゴールに見立てて、その手前に <code>7th</code> コードを置くのが
+        <strong>セカンダリー・ドミナント（V7/vi、V7/ii など）</strong>です。
+      </p>
+      <p>
+        Key of C で <code>vi</code>（Am7）へ向かうなら <code>E7</code>（III7）を挟みます。
+        <code>E7</code> の <code>G#</code> が <code>A</code> へ半音で引き上がることで、単調な循環に前向きな推進力が生まれます。
+      </p>
+
+      <aside class="whisper-audio">
+        <span>補助: V7 相当の緊張から vi（Am7）へすり抜ける響きを聴く</span>
+        <button type="button" id="play-secondary">再生</button>
+      </aside>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 03 · スケール選択のズレ</span>
+      <h2>外来のコードに乗るとき、元のスケールをそのまま弾かない</h2>
+      <p>
+        <code>Fm7</code> や <code>E7</code> が鳴っている瞬間に C Major スケールをそのまま当てると、
+        <code>A</code> と <code>Ab</code>、あるいは <code>G</code> と <code>G#</code> のように
+        <strong>コード側の変化音とぶつかる音</strong>が顔を出します。
+      </p>
+      <p>
+        まずは「その小節で新しく生まれた音（<code>Ab</code> や <code>G#</code>）」をターゲットにして、
+        元のスケールへ戻るタイミングを1拍だけ遅らせる意識を持つと破綻しません。
+      </p>
+    </section>
+
+    <section class="prose-block">
+      <span class="depth">DEPTH 04 · 使いすぎない境界線</span>
+      <h2>「特別扱い」を失わせないための配置</h2>
+      <p>
+        借用和音も二次ドミナントも、毎小節のように重ねると「意外性」が消えてただの濁りに変わります。
+        基本は <strong>4小節〜8小節のフレーズの中で1箇所だけ</strong> 重力を歪ませ、
+        残りの小節をダイアトニックで支えるほうが輪郭が保てます。
+      </p>
+      <div class="handoff">
+        <a class="primary" href="/gravity">CHORD GRAVITY で軌道を試す →</a>
+        <a href="/progressions">定番進行カタログを見る</a>
+      </div>
+    </section>
+
+    <footer class="chapter-footer">
+      <a href="/scales/ii-v-i">← 04 実践 ii → V → I</a>
+      <a href="/scales">レッスン一覧へ</a>
+    </footer>
+  </article>
+
+  <script define:vars={{
+    ivMinorNotes: ivMinor.seventhVoicingMidi,
+    oneMajorNotes: oneMajor.seventhVoicingMidi,
+    vSevenNotes: vSeven.seventhVoicingMidi,
+    viMinorNotes: viMinor.seventhVoicingMidi,
+    flatSixNotes: flatSix.seventhVoicingMidi,
+  }}>
+    void flatSixNotes;
+  </script>
+
+  <script>
+    import { buildDiatonicChords } from '../../lib/theory';
+    import { getAudioEngine } from '../../lib/audioEngine';
+
+    const engine = getAudioEngine();
+    const majorChords = buildDiatonicChords(0, 'major', 4);
+    const minorChords = buildDiatonicChords(0, 'minor', 4);
+    const bar = document.getElementById('read-progress');
+
+    const updateProgress = () => {
+      if (!bar) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = `${max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    document.getElementById('play-borrowed')?.addEventListener('click', () => {
+      engine.stopAll();
+      const ivMinor = minorChords.find((c) => c.degree === 4);
+      const oneMajor = majorChords.find((c) => c.degree === 1);
+      if (ivMinor) {
+        engine.playChord(ivMinor.seventhVoicingMidi, { tension: 0.55, durationSec: 1.05 });
+      }
+      if (oneMajor) {
+        window.setTimeout(() => {
+          engine.playChord(oneMajor.seventhVoicingMidi, { tension: 0.12, durationSec: 1.2 });
+        }, 720);
+      }
+    });
+
+    document.getElementById('play-secondary')?.addEventListener('click', () => {
+      engine.stopAll();
+      const eSevenMidi = [64, 68, 71, 74]; // E7 (E, G#, B, D)
+      const viMinor = majorChords.find((c) => c.degree === 6);
+      engine.playChord(eSevenMidi, { tension: 0.88, durationSec: 0.95 });
+      if (viMinor) {
+        window.setTimeout(() => {
+          engine.playChord(viMinor.seventhVoicingMidi, { tension: 0.28, durationSec: 1.15 });
+        }, 700);
+      }
+    });
+
+    window.addEventListener('pagehide', () => engine.stopAll());
+  </script>
+
+  <style>
+    .progress-track { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 40; }
+    .progress-bar { height: 100%; width: 0%; background: rgb(var(--key-rgb)); }
+    .scroll-essay { max-width: 62ch; margin: 0 auto; padding: 2rem 0 5rem; }
+    .back a { color: var(--muted); text-decoration: none; font-size: 0.86rem; }
+    .chapter-opening { padding: 2.2rem 0 3.5rem; border-bottom: 1px solid var(--border); }
+    .kicker { margin: 0 0 0.8rem; font-size: 0.75rem; letter-spacing: 0.18em; color: var(--accent-borrowed); }
+    h1 { margin: 0 0 1.2rem; font-size: clamp(1.9rem, 4.5vw, 2.75rem); line-height: 1.2; }
+    .deck { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
+    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .depth { display: block; font-size: 0.74rem; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.55rem; }
+    .prose-block h2 { margin: 0 0 1.1rem; font-size: 1.42rem; }
+    .prose-block p { margin: 0 0 1.3rem; color: var(--muted); font-size: 1rem; line-height: 2.02; }
+    .prose-block p:last-child { margin-bottom: 0; }
+    .prose-block strong, .prose-block code { color: var(--text); }
+    .whisper-audio {
+      margin-top: 1.8rem; padding: 1rem 1.2rem; border-radius: var(--radius-md);
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.88rem; color: var(--muted);
+    }
+    .whisper-audio button {
+      background: var(--panel-elevated); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;
+    }
+    .handoff { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
+    .handoff a {
+      text-decoration: none; padding: 0.6rem 1rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--panel); font-size: 0.9rem;
+    }
+    .handoff a.primary { border-color: rgba(var(--key-rgb), 0.6); background: rgba(var(--key-rgb), 0.16); font-weight: 600; }
+    .chapter-footer { padding-top: 3rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .chapter-footer a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+  </style>
+</BaseLayout>
