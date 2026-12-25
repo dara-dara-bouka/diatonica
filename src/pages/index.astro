@@ -4,122 +4,108 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="DIATONICA — コード＆スケール学習プラットフォーム"
-  description="CHORD GRAVITY を中心に、機能和声・定番進行・コードスケール理論を横断して学ぶプラットフォーム。"
+  description="CHORD GRAVITY を目玉とした、機能和声・定番進行・コードスケール理論を横断して学ぶプラットフォーム。"
 >
   <section class="hero">
+    <p class="eyebrow">HARMONY &amp; SCALE PLATFORM</p>
     <h1>DIATONICA</h1>
     <p class="lead">
-      重力場でコード進行を確かめる <strong>CHORD GRAVITY</strong> と、
-      機能和声・定番進行・コードスケールを静かに読むためのノートをまとめたサイトです。
+      重力と星座でコード進行を体感する <strong>CHORD GRAVITY</strong> を中心に、
+      定番進行のカタログと章立てのコードスケール・レッスンをつなぐ学習プラットフォームです。
     </p>
 
     <div class="hero-actions">
       <a class="cta primary" href="/gravity">CHORD GRAVITY を開く</a>
-      <a class="cta" href="/scales">レッスンを読む</a>
+      <a class="cta" href="/scales">レッスンを順に読む</a>
     </div>
   </section>
 
-  <section class="index-list" aria-label="主要セクション">
-    <a class="row" href="/gravity">
-      <span class="num">01</span>
-      <div class="copy">
-        <h2>CHORD GRAVITY</h2>
-        <p>T / SD / D と外周の借用・二次ドミナントを軌道で結び、ボイスリーディングとスケールを同時確認します。</p>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
+  <section class="grid" aria-label="主要セクション">
+    <a class="card" href="/gravity">
+      <span class="tag">FEATURED LAB</span>
+      <h2>CHORD GRAVITY</h2>
+      <p>T / SD / D の重力場と外周の借用・二次ドミナントの中で軌道を描き、ボイスリーディングとスケールを同時確認。</p>
     </a>
 
-    <a class="row" href="/progressions">
-      <span class="num">02</span>
-      <div class="copy">
-        <h2>定番進行と機能和声</h2>
-        <p>王道・丸サ・カノン・II-V-I・マイナー循環を試聴し、そのまま重力場へロードできます。</p>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
+    <a class="card" href="/progressions">
+      <span class="tag">CATALOG</span>
+      <h2>定番進行と機能和声</h2>
+      <p>王道・丸サ・カノン・II-V-I・マイナー循環を試聴し、ワンクリックで重力場へロード。</p>
     </a>
 
-    <a class="row" href="/scales">
-      <span class="num">03</span>
-      <div class="copy">
-        <h2>コードスケール・レッスン</h2>
-        <p>機能和声・テンションとアボイド・7つのモード・II-V-I 実践・借用和音と二次ドミナントの5章構成。</p>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
+    <a class="card" href="/scales">
+      <span class="tag">LESSONS</span>
+      <h2>コードスケール・レッスン</h2>
+      <p>機能和声・テンションとアボイド・7つのモード・II-V-I 実践・借用和音と二次ドミナントを章ごとのページで学習。</p>
     </a>
   </section>
 
   <style>
     .hero {
-      padding: 2rem 0 3rem;
-      max-width: 62ch;
+      padding: 2rem 0 2.4rem;
+      max-width: 740px;
+    }
+    .eyebrow {
+      margin: 0 0 0.45rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      color: rgb(var(--key-rgb));
     }
     h1 {
-      margin: 0 0 1rem;
-      font-size: clamp(2.4rem, 6vw, 3.6rem);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
+      margin: 0 0 0.75rem;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.04;
+      letter-spacing: 0.02em;
     }
     .lead {
-      margin: 0 0 1.75rem;
+      margin: 0 0 1.5rem;
       color: var(--muted);
-      line-height: 1.85;
-      font-size: 1rem;
+      line-height: 1.75;
+      font-size: 1.02rem;
     }
-    .lead strong {
-      color: var(--text);
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .cta {
       text-decoration: none;
-      padding: 0.6rem 1.05rem;
+      padding: 0.7rem 1.15rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      font-size: 0.9rem;
+      background: var(--panel);
       font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+    }
+    .cta:hover {
+      transform: translateY(-2px);
+      border-color: rgba(var(--key-rgb), 0.55);
     }
     .cta.primary {
       background: rgb(var(--key-rgb));
       color: #07110b;
       border-color: transparent;
     }
-    .index-list {
-      border-top: 1px solid var(--border);
-    }
-    .row {
+    .grid {
       display: grid;
-      grid-template-columns: 3rem minmax(0, 1fr) auto;
-      gap: 1.25rem;
-      align-items: start;
-      padding: 1.8rem 0.25rem;
-      border-bottom: 1px solid var(--border);
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
       text-decoration: none;
+      padding: 1.25rem;
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: border-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
     }
-    .row:hover {
-      border-bottom-color: rgba(var(--key-rgb), 0.55);
+    .card:hover {
+      border-color: rgba(var(--key-rgb), 0.55);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
     }
-    .num {
-      font-size: 0.85rem;
-      color: var(--muted);
-      padding-top: 0.2rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .copy h2 {
-      margin: 0 0 0.45rem;
-      font-size: 1.2rem;
-    }
-    .copy p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.75;
-    }
-    .arrow {
-      color: var(--muted);
-      padding-top: 0.2rem;
-    }
+    .tag { font-size: 0.72rem; letter-spacing: 0.14em; color: var(--muted); }
+    .card h2 { margin: 0; font-size: 1.2rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
   </style>
 </BaseLayout>
