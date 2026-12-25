@@ -21,6 +21,8 @@ interface NodeLayout {
   radius: number;
 }
 
+type ClickMode = 'route' | 'inspect';
+
 const FUNCTION_COLOR: Record<HarmonicFunction, string> = {
   T: '#7dd3fc',
   SD: '#fbbf24',
@@ -87,13 +89,16 @@ function computeNodeLayouts(
   });
 }
 
-function getInitialPresetIds(presetId?: string | null): {
+function getInitialPreset(presetId?: string | null): {
   mode: ScaleMode;
   ids: string[];
 } {
   const found = PROGRESSION_PRESETS.find((p) => p.id === presetId);
   if (found) {
-    return { mode: found.mode, ids: found.degrees.map((d) => `d-${d}`) };
+    return {
+      mode: found.mode,
+      ids: found.nodeIds ? [...found.nodeIds] : found.degrees.map((d) => `d-${d}`),
+    };
   }
   return { mode: 'major', ids: ['d-4', 'b-4', 'd-1', 's-v-vi', 'd-6'] };
 }
@@ -107,19 +112,20 @@ export default function ChordGravity() {
       return { mode: 'major' as ScaleMode, ids: ['d-4', 'b-4', 'd-1', 's-v-vi', 'd-6'] };
     }
     const params = new URLSearchParams(window.location.search);
-    return getInitialPresetIds(params.get('preset'));
+    return getInitialPreset(params.get('preset'));
   }, []);
 
   const [keyPc, setKeyPc] = useState<number>(0);
   const [mode, setMode] = useState<ScaleMode>(initialPreset.mode);
   const [useSeventh, setUseSeventh] = useState<boolean>(true);
   const [showOuterOrbit, setShowOuterOrbit] = useState<boolean>(true);
+  const [clickMode, setClickMode] = useState<ClickMode>('route');
+  const [guideOpen, setGuideOpen] = useState<boolean>(false);
   const [bpm, setBpm] = useState<number>(92);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [sequence, setSequence] = useState<string[]>(initialPreset.ids);
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
   const [selectedId, setSelectedId] = useState<string>(initialPreset.ids[0] ?? 'd-1');
-  const [linkMode, setLinkMode] = useState<boolean>(true);
 
   const keyTheme = useMemo(() => getKeyColor(keyPc), [keyPc]);
   const auroraRef = useRef({
@@ -164,13 +170,18 @@ export default function ChordGravity() {
       : undefined;
   const prevNode = prevId ? nodeById.get(prevId) : undefined;
 
+  const suggestedTargetIds = useMemo(() => {
+    if (!currentNode) return new Set<string>();
+    const targets = new Set<string>([currentNode.resolveTargetId]);
+    if (currentNode.kind === 'diatonic' && currentNode.degree === 4) targets.add('b-4');
+    if (currentNode.kind === 'diatonic' && currentNode.degree === 6) targets.add('s-v-ii');
+    if (currentNode.kind === 'diatonic' && currentNode.degree === 1) targets.add('s-v-vi');
+    return targets;
+  }, [currentNode]);
+
   const scaleNotes = useMemo(() => {
     if (!currentNode) return [];
-    const pseudoChord = {
-      rootPc: currentNode.rootPc,
-      scale: currentNode.scale,
-    } as Parameters<typeof getChordScaleNotes>[0];
-    return getChordScaleNotes(pseudoChord, true);
+    return getChordScaleNotes({ rootPc: currentNode.rootPc, scale: currentNode.scale }, true);
   }, [currentNode]);
 
   const voiceLeading = useMemo(() => {
@@ -227,7 +238,7 @@ export default function ChordGravity() {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(300, Math.floor(rect.width));
-      const h = Math.max(380, Math.floor(rect.height));
+      const h = Math.max(400, Math.floor(rect.height));
       if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
@@ -284,7 +295,6 @@ export default function ChordGravity() {
         ctx.restore();
       }
 
-      // 内周（ダイアトニック）＆外周（借用・二次ドミナント）リング
       ctx.save();
       ctx.setLineDash([4, 8]);
       ctx.lineWidth = 1;
@@ -301,24 +311,25 @@ export default function ChordGravity() {
       }
       ctx.restore();
 
-      // 解決の引力線
-      ctx.save();
-      ctx.setLineDash([3, 7]);
-      ctx.lineWidth = 1.1;
-      for (const node of visibleNodes) {
-        const from = layoutMap.get(node.id);
-        const to = layoutMap.get(node.resolveTargetId);
-        if (!from || !to) continue;
-        ctx.strokeStyle =
-          node.kind === 'diatonic'
-            ? `rgba(${r}, ${g}, ${b}, 0.22)`
-            : 'rgba(192, 132, 252, 0.28)';
-        ctx.beginPath();
-        ctx.moveTo(from.x, from.y);
-        ctx.lineTo(to.x, to.y);
-        ctx.stroke();
+      // 選択中ノードからの解決ガイド線
+      if (currentNode) {
+        const from = layoutMap.get(currentNode.id);
+        if (from) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.6;
+          for (const targetId of suggestedTargetIds) {
+            const to = layoutMap.get(targetId);
+            if (!to) continue;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.beginPath();
+            ctx.moveTo(from.x, from.y);
+            ctx.lineTo(to.x, to.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
       }
-      ctx.restore();
 
       // 星座軌道
       if (sequence.length > 1) {
@@ -347,7 +358,19 @@ export default function ChordGravity() {
         const color = FUNCTION_COLOR[node.function];
         const isActive = isPlaying && sequence[activeStepIdx] === node.id;
         const isSelected = selectedId === node.id;
+        const isSuggested = suggestedTargetIds.has(node.id);
         const pulse = Math.sin(elapsed * 2.2 + lay.x * 0.02) * 2.0;
+
+        if (isSuggested && !isSelected) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(lay.x, lay.y, lay.radius + 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         const grad = ctx.createRadialGradient(
           lay.x,
@@ -366,14 +389,17 @@ export default function ChordGravity() {
 
         ctx.fillStyle = node.kind === 'diatonic' ? '#121621' : '#1b1328';
         ctx.strokeStyle = isActive ? '#ffffff' : color;
-        ctx.lineWidth = isActive ? 3.2 : isSelected ? 2.4 : 1.6;
+        ctx.lineWidth = isActive ? 3.2 : isSelected ? 2.5 : 1.6;
         ctx.beginPath();
         ctx.arc(lay.x, lay.y, lay.radius + (isActive ? pulse : 0), 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#eef2ff';
-        ctx.font = node.kind === 'diatonic' ? '700 12.5px ui-sans-serif, system-ui, sans-serif' : '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx.font =
+          node.kind === 'diatonic'
+            ? '700 12.5px ui-sans-serif, system-ui, sans-serif'
+            : '700 11px ui-sans-serif, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(node.roman, lay.x, lay.y - 5);
@@ -388,7 +414,17 @@ export default function ChordGravity() {
 
     rafId = window.requestAnimationFrame(render);
     return () => window.cancelAnimationFrame(rafId);
-  }, [visibleNodes, sequence, activeStepIdx, isPlaying, selectedId, useSeventh, showOuterOrbit]);
+  }, [
+    visibleNodes,
+    sequence,
+    activeStepIdx,
+    isPlaying,
+    selectedId,
+    useSeventh,
+    showOuterOrbit,
+    currentNode,
+    suggestedTargetIds,
+  ]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -412,7 +448,7 @@ export default function ChordGravity() {
       strumStepSec: 0.025,
     });
 
-    if (linkMode) {
+    if (clickMode === 'route') {
       setSequence((prev) => {
         const next = [...prev, hit.id];
         setActiveStepIdx(next.length - 1);
@@ -425,7 +461,7 @@ export default function ChordGravity() {
     const preset = PROGRESSION_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     setMode(preset.mode);
-    const nextIds = preset.degrees.map((d) => `d-${d}`);
+    const nextIds = preset.nodeIds ? [...preset.nodeIds] : preset.degrees.map((d) => `d-${d}`);
     setSequence(nextIds);
     setActiveStepIdx(0);
     setSelectedId(nextIds[0]);
@@ -479,6 +515,14 @@ export default function ChordGravity() {
 
           <button
             type="button"
+            className={`chip ${clickMode === 'route' ? 'is-on' : ''}`}
+            onClick={() => setClickMode((m) => (m === 'route' ? 'inspect' : 'route'))}
+          >
+            {clickMode === 'route' ? 'Mode: Route Append' : 'Mode: Inspect Only'}
+          </button>
+
+          <button
+            type="button"
             className={`chip ${showOuterOrbit ? 'is-on' : ''}`}
             onClick={() => setShowOuterOrbit((v) => !v)}
           >
@@ -492,17 +536,17 @@ export default function ChordGravity() {
           >
             7th Voicing
           </button>
-
-          <button
-            type="button"
-            className={`chip ${linkMode ? 'is-on' : ''}`}
-            onClick={() => setLinkMode((v) => !v)}
-          >
-            Click to Append
-          </button>
         </div>
 
         <div className="control-group">
+          <button
+            type="button"
+            className={`chip ${guideOpen ? 'is-on' : ''}`}
+            aria-expanded={guideOpen}
+            onClick={() => setGuideOpen((v) => !v)}
+          >
+            {guideOpen ? 'ガイドを閉じる' : '使い方ガイド'}
+          </button>
           <button
             type="button"
             className="btn primary"
@@ -531,39 +575,54 @@ export default function ChordGravity() {
         </div>
       </div>
 
+      <div className={`guide-drawer ${guideOpen ? 'is-open' : ''}`}>
+        <div className="guide-inner">
+          <div className="guide-grid">
+            <div>
+              <strong>1. 音の配置基準</strong>
+              <p>
+                中央は主音（I / i）、内周はダイアトニック7和音、外周は同主短調からの借用和音と
+                <code>V7/vi</code>・<code>V7/ii</code> です。点線のリングは解決先の候補を示します。
+              </p>
+            </div>
+            <div>
+              <strong>2. 自分で道を選ぶ</strong>
+              <p>
+                選択中ノードの周囲に点線ハイライトが出る候補をクリックすると、その道順で軌道が伸びます。
+                <code>Inspect Only</code> に切り替えると、シーケンスを壊さず響きとスケールだけ試せます。
+              </p>
+            </div>
+            <div>
+              <strong>3. 色とテンション</strong>
+              <p>
+                水色＝T（帰着）、琥珀＝SD（展開）、ピンク＝D（牽引）、紫＝借用・外周。
+                転調すると五度圏カラーホイールに連動して背景と枠が滑らかに移ります。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="presets" aria-label="定番進行プリセット">
         {PROGRESSION_PRESETS.map((preset) => (
           <button
             key={preset.id}
             type="button"
-            className="preset-btn"
+            className={`preset-btn ${preset.nodeIds ? 'outer' : ''}`}
             onClick={() => applyPreset(preset.id)}
           >
             <strong>{preset.name}</strong>
             <span>{preset.subtitle}</span>
           </button>
         ))}
-        <button
-          type="button"
-          className="preset-btn outer"
-          onClick={() => {
-            setMode('major');
-            const ids = ['d-4', 'b-4', 'd-1', 's-v-vi', 'd-6'];
-            setSequence(ids);
-            setActiveStepIdx(0);
-            setSelectedId(ids[0]);
-          }}
-        >
-          <strong>借用＋二次D軌道</strong>
-          <span>IV → iv → I → V7/vi → vi</span>
-        </button>
       </div>
 
       <div className="workspace">
         <div className="canvas-wrap">
           <canvas ref={canvasRef} onClick={handleCanvasClick} className="gravity-canvas" />
           <p className="canvas-hint">
-            内周＝ダイアトニック、外周＝借用和音・二次ドミナント。クリックで{linkMode ? '軌道末尾に追加' : '選択'}。
+            点線リング＝解決候補。クリックで
+            {clickMode === 'route' ? '軌道末尾に追加' : '試聴・Inspect のみ'}。
           </p>
         </div>
 
@@ -685,7 +744,7 @@ export default function ChordGravity() {
           padding: 0.9rem 1rem; border-radius: var(--radius-md);
           background: var(--panel); border: 1px solid var(--border);
         }
-        .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+        .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
         label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); }
         select, input[type="number"] {
           background: var(--panel-elevated); color: var(--text);
@@ -697,6 +756,7 @@ export default function ChordGravity() {
           border-radius: var(--radius-sm); border: 1px solid var(--border);
           background: var(--panel-elevated); color: var(--text);
           padding: 0.42rem 0.8rem; font-size: 0.85rem; cursor: pointer;
+          transition: border-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
         }
         .chip.is-on {
           border-color: rgba(var(--key-rgb), 0.8);
@@ -707,13 +767,40 @@ export default function ChordGravity() {
           color: #07110b; border-color: transparent; font-weight: 700;
         }
         .btn.small { padding: 0.25rem 0.6rem; font-size: 0.78rem; }
-        .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.6rem; }
+
+        .guide-drawer {
+          display: grid;
+          grid-template-rows: 0fr;
+          opacity: 0;
+          transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .guide-drawer.is-open {
+          grid-template-rows: 1fr;
+          opacity: 1;
+        }
+        .guide-inner { overflow: hidden; }
+        .guide-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 0.85rem;
+          padding: 1rem 1.15rem;
+          border-radius: var(--radius-md);
+          background: var(--panel);
+          border: 1px solid rgba(var(--key-rgb), 0.32);
+        }
+        .guide-grid strong { display: block; font-size: 0.88rem; margin-bottom: 0.3rem; }
+        .guide-grid p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+        .guide-grid code { color: var(--text); }
+
+        .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.6rem; }
         .preset-btn {
           display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
           padding: 0.7rem 0.85rem; border-radius: var(--radius-md);
           background: var(--panel); border: 1px solid var(--border); color: var(--text);
           text-align: left; cursor: pointer;
+          transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
         }
+        .preset-btn:hover { transform: translateY(-2px); border-color: rgba(var(--key-rgb), 0.5); }
         .preset-btn.outer { border-color: rgba(192, 132, 252, 0.45); }
         .preset-btn span { font-size: 0.78rem; color: var(--muted); }
         .workspace { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 1rem; }

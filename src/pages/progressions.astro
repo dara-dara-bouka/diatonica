@@ -2,27 +2,35 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   PROGRESSION_PRESETS,
-  buildDiatonicChords,
-  type Degree,
+  buildGravityNodes,
+  type HarmonicNodeSpec,
 } from '../lib/theory';
 
-const majorChords = buildDiatonicChords(0, 'major', 4);
-const minorChords = buildDiatonicChords(0, 'minor', 4);
+const majorNodes = buildGravityNodes(0, 'major', 4);
+const minorNodes = buildGravityNodes(0, 'minor', 4);
 
-const getChord = (mode: 'major' | 'minor', degree: Degree) => {
-  const list = mode === 'major' ? majorChords : minorChords;
-  return list.find((c) => c.degree === degree) ?? list[0];
+const resolvePresetNodes = (
+  mode: 'major' | 'minor',
+  degrees: number[],
+  nodeIds?: string[]
+): HarmonicNodeSpec[] => {
+  const pool = mode === 'major' ? majorNodes : minorNodes;
+  const map = new Map(pool.map((n) => [n.id, n]));
+  const ids = nodeIds ?? degrees.map((d) => `d-${d}`);
+  return ids.map((id) => map.get(id) ?? pool[0]);
 };
 ---
 
 <BaseLayout
   title="定番進行と機能和声 — DIATONICA"
-  description="王道進行・丸サ進行・カノン進行・Jazz II-V-I・マイナー循環を機能和声（T / SD / D）で読み解き、そのまま CHORD GRAVITY の軌道へロードできます。"
+  description="王道進行・丸サ進行・小室進行・Just The Two of Us・カノン・II-V-I・借用軌道・マイナー循環を機能和声で試聴し、CHORD GRAVITY へロードできます。"
 >
   <section class="page-head">
+    <p class="eyebrow">HARMONIC PROGRESSIONS</p>
     <h1>定番進行と機能和声</h1>
     <p>
-      進行ごとの T・SD・D の流れを確認し、試聴または CHORD GRAVITY への軌道ロードへ進めます。
+      進行ごとの T / SD / D / 借用の流れを確認し、試聴または
+      <strong>CHORD GRAVITY</strong> への軌道ロードへ進めます。
     </p>
   </section>
 
@@ -35,7 +43,7 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
   <section class="preset-list" id="preset-list">
     {
       PROGRESSION_PRESETS.map((preset) => {
-        const items = preset.degrees.map((deg) => getChord(preset.mode, deg));
+        const items = resolvePresetNodes(preset.mode, preset.degrees, preset.nodeIds);
         return (
           <article class="preset-card" data-mode={preset.mode} data-preset-id={preset.id}>
             <header class="preset-head">
@@ -54,12 +62,12 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
 
             <div class="chain" aria-label={`${preset.name} のコード連鎖`}>
               {
-                items.map((chord, idx) => (
+                items.map((node, idx) => (
                   <>
-                    <div class={`step fn-${chord.function}`}>
-                      <span class="fn">{chord.function}</span>
-                      <strong>{chord.roman}</strong>
-                      <small>{chord.seventhSymbol}</small>
+                    <div class={`step fn-${node.function}`}>
+                      <span class="fn">{node.function}</span>
+                      <strong>{node.roman}</strong>
+                      <small>{node.seventhSymbol}</small>
                     </div>
                     {idx < items.length - 1 && <span class="arrow" aria-hidden="true">→</span>}
                   </>
@@ -73,7 +81,7 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
   </section>
 
   <script>
-    import { PROGRESSION_PRESETS, buildDiatonicChords } from '../lib/theory';
+    import { PROGRESSION_PRESETS, buildGravityNodes } from '../lib/theory';
     import { getAudioEngine } from '../lib/audioEngine';
 
     const engine = getAudioEngine();
@@ -116,21 +124,23 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
         if (wasPlaying) return;
 
         card.classList.add('is-playing');
-        const chords = buildDiatonicChords(0, preset.mode, 4);
+        const nodes = buildGravityNodes(0, preset.mode, 4);
+        const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+        const ids = preset.nodeIds ?? preset.degrees.map((d) => `d-${d}`);
         let step = 0;
 
         const playStep = () => {
-          const deg = preset.degrees[step % preset.degrees.length];
-          const chord = chords.find((c) => c.degree === deg);
-          if (chord) {
-            engine.playChord(chord.seventhVoicingMidi, {
-              tension: chord.tension,
+          const id = ids[step % ids.length];
+          const node = nodeMap.get(id);
+          if (node) {
+            engine.playChord(node.seventhVoicingMidi, {
+              tension: node.tension,
               durationSec: 1.05,
               strumStepSec: 0.028,
             });
           }
           step += 1;
-          if (step >= preset.degrees.length * 2) {
+          if (step >= ids.length * 2) {
             stopSequence();
           }
         };
@@ -144,15 +154,17 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
   </script>
 
   <style>
-    .page-head {
-      margin-bottom: 1.4rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
+    .page-head { margin-bottom: 1.25rem; }
+    .eyebrow {
+      margin: 0 0 0.3rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-sd);
     }
-    h1 { margin: 0 0 0.45rem; font-size: clamp(1.75rem, 4vw, 2.35rem); }
-    .page-head p { margin: 0; color: var(--muted); line-height: 1.7; max-width: 68ch; font-size: 0.94rem; }
+    h1 { margin: 0 0 0.45rem; font-size: clamp(1.75rem, 4vw, 2.5rem); }
+    .page-head p { margin: 0; color: var(--muted); line-height: 1.65; max-width: 68ch; }
 
-    .filter-bar { display: flex; gap: 0.45rem; margin-bottom: 1.1rem; }
+    .filter-bar { display: flex; gap: 0.45rem; margin-bottom: 1rem; }
     .filter-btn {
       background: var(--panel);
       color: var(--muted);
@@ -168,18 +180,21 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
       border-color: rgba(var(--key-rgb), 0.55);
     }
 
-    .preset-list { display: grid; gap: 0.85rem; }
+    .preset-list { display: grid; gap: 0.9rem; }
     .preset-card {
       padding: 1.15rem 1.25rem;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       background: var(--panel);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .preset-card:hover { transform: translateY(-2px); border-color: rgba(var(--key-rgb), 0.38); }
     .preset-card.is-playing {
-      border-color: rgba(var(--key-rgb), 0.8);
+      border-color: rgba(var(--key-rgb), 0.85);
+      box-shadow: 0 0 0 1px rgba(var(--key-rgb), 0.35);
     }
     .preset-head {
       display: flex;
@@ -191,13 +206,13 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
     .mode-tag {
       display: inline-block;
       font-size: 0.7rem;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      padding: 0.12rem 0.55rem;
     }
-    .preset-head h2 { margin: 0.4rem 0 0.2rem; font-size: 1.2rem; }
+    .preset-head h2 { margin: 0.35rem 0 0.2rem; font-size: 1.25rem; }
     .subtitle { margin: 0; color: var(--muted); font-size: 0.88rem; }
 
     .preset-actions { display: flex; gap: 0.5rem; align-items: center; }
@@ -212,11 +227,12 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
       padding: 0.45rem 0.85rem;
       font-size: 0.85rem;
       cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease;
     }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(var(--key-rgb), 0.5); }
     .btn.primary {
-      background: rgb(var(--key-rgb));
-      color: #07110b;
-      border-color: transparent;
+      background: rgba(var(--key-rgb), 0.2);
+      border-color: rgba(var(--key-rgb), 0.6);
       font-weight: 600;
     }
 
@@ -241,7 +257,8 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
     .step small { font-size: 0.76rem; color: var(--muted); }
     .step.fn-T { border-color: rgba(125, 211, 252, 0.45); }
     .step.fn-SD { border-color: rgba(251, 191, 36, 0.45); }
-    .step.fn-D, .step.fn-borrowed { border-color: rgba(244, 114, 182, 0.48); }
+    .step.fn-D { border-color: rgba(244, 114, 182, 0.48); }
+    .step.fn-borrowed { border-color: rgba(192, 132, 252, 0.55); }
     .arrow { color: var(--muted); font-size: 0.9rem; }
   </style>
 </BaseLayout>

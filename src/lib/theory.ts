@@ -4,6 +4,8 @@ export type HarmonicFunction = 'T' | 'SD' | 'D' | 'borrowed';
 
 export type Degree = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+export type HarmonicNodeKind = 'diatonic' | 'borrowed' | 'secondary';
+
 export interface ChordScaleSpec {
   name: string;
   intervals: number[];
@@ -28,12 +30,30 @@ export interface DiatonicChord {
   scale: ChordScaleSpec;
 }
 
+export interface HarmonicNodeSpec {
+  id: string;
+  kind: HarmonicNodeKind;
+  degree?: Degree;
+  roman: string;
+  symbol: string;
+  seventhSymbol: string;
+  rootMidi: number;
+  rootPc: number;
+  function: HarmonicFunction;
+  tension: number;
+  resolveTargetId: string;
+  voicingMidi: number[];
+  seventhVoicingMidi: number[];
+  scale: ChordScaleSpec;
+}
+
 export interface ProgressionPreset {
   id: string;
   name: string;
   subtitle: string;
   mode: ScaleMode;
   degrees: Degree[];
+  nodeIds?: string[];
 }
 
 export interface KeyThemeColor {
@@ -64,10 +84,6 @@ export const KEY_OPTIONS: Array<{ pc: number; label: string }> = [
   { pc: 11, label: 'B' },
 ];
 
-/**
- * 五度圏カスタムカラーホイール基準:
- * C = 緑, D = シアン, A = 青, F#/Gb = 紫, D#/Eb = オレンジ, A#/Bb = 黄色
- */
 export const KEY_COLORS: Record<number, KeyThemeColor> = {
   0:  { cofIndex: 0,  hue: 145, hex: '#22c55e', rgb: '34, 197, 94',   rgbTuple: [34, 197, 94] },
   7:  { cofIndex: 1,  hue: 168, hex: '#14b8a6', rgb: '20, 184, 166',  rgbTuple: [20, 184, 166] },
@@ -406,6 +422,27 @@ export const PROGRESSION_PRESETS: ProgressionPreset[] = [
     degrees: [4, 5, 6, 1],
   },
   {
+    id: 'komuro',
+    name: '小室進行',
+    subtitle: 'vi → IV → V → I（疾走感のある切なさ）',
+    mode: 'major',
+    degrees: [6, 4, 5, 1],
+  },
+  {
+    id: 'just-the-two',
+    name: 'Just The Two of Us 進行',
+    subtitle: 'IV → iii → vi → I（滑らかなネオソウル循環）',
+    mode: 'major',
+    degrees: [4, 3, 6, 1],
+  },
+  {
+    id: 'doo-wop',
+    name: '50s / ドゥーワップ',
+    subtitle: 'I → vi → IV → V（素朴な揺れ）',
+    mode: 'major',
+    degrees: [1, 6, 4, 5],
+  },
+  {
     id: 'canon',
     name: 'カノン進行',
     subtitle: 'I → V → vi → iii → IV → I → IV → V',
@@ -420,11 +457,26 @@ export const PROGRESSION_PRESETS: ProgressionPreset[] = [
     degrees: [2, 5, 1, 6],
   },
   {
+    id: 'borrowed-cadence',
+    name: '借用＋二次D軌道',
+    subtitle: 'IV → iv → I → V7/vi → vi（影とすり抜け）',
+    mode: 'major',
+    degrees: [4, 4, 1, 5, 6],
+    nodeIds: ['d-4', 'b-4', 'd-1', 's-v-vi', 'd-6'],
+  },
+  {
     id: 'minor-descent',
     name: 'マイナー循環',
     subtitle: 'i → ♭VI → ♭III → ♭VII（重厚なドラマ）',
     mode: 'minor',
     degrees: [1, 6, 3, 7],
+  },
+  {
+    id: 'andalusian',
+    name: 'アンダルシア風下降',
+    subtitle: 'i → ♭VII → ♭VI → v（階段状の緊張）',
+    mode: 'minor',
+    degrees: [1, 7, 6, 5],
   },
 ];
 
@@ -465,72 +517,6 @@ export function buildDiatonicChords(
   });
 }
 
-export function getChordScaleNotes(
-  chord: DiatonicChord,
-  includeAvoid = true
-): Array<{ pc: number; name: string; role: 'chord' | 'tension' | 'avoid' }> {
-  const chordSet = new Set(chord.scale.chordToneOffsets.map((o) => (chord.rootPc + o) % 12));
-  const avoidSet = new Set(chord.scale.avoidOffsets.map((o) => (chord.rootPc + o) % 12));
-
-  return chord.scale.intervals
-    .map((offset) => {
-      const pc = (chord.rootPc + offset) % 12;
-      const isAvoid = avoidSet.has(pc);
-      const isChordTone = chordSet.has(pc);
-      const role: 'chord' | 'tension' | 'avoid' = isAvoid
-        ? 'avoid'
-        : isChordTone
-          ? 'chord'
-          : 'tension';
-      return { pc, name: noteNameFromPc(pc), role };
-    })
-    .filter((n) => includeAvoid || n.role !== 'avoid');
-}
-
-export function computeVoiceLeadingCost(prevMidi: number[], nextMidi: number[]): {
-  sharedCount: number;
-  totalSemitoneMove: number;
-} {
-  const prevSet = new Set(prevMidi.map((m) => ((m % 12) + 12) % 12));
-  const nextSet = new Set(nextMidi.map((m) => ((m % 12) + 12) % 12));
-
-  let sharedCount = 0;
-  for (const pc of prevSet) {
-    if (nextSet.has(pc)) sharedCount += 1;
-  }
-
-  const len = Math.min(prevMidi.length, nextMidi.length);
-  let totalSemitoneMove = 0;
-  for (let i = 0; i < len; i += 1) {
-    totalSemitoneMove += Math.abs(nextMidi[i] - prevMidi[i]);
-  }
-
-  return { sharedCount, totalSemitoneMove };
-}
-
-export type HarmonicNodeKind = 'diatonic' | 'borrowed' | 'secondary';
-
-export interface HarmonicNodeSpec {
-  id: string;
-  kind: HarmonicNodeKind;
-  degree?: Degree;
-  roman: string;
-  symbol: string;
-  seventhSymbol: string;
-  rootMidi: number;
-  rootPc: number;
-  function: HarmonicFunction;
-  tension: number;
-  resolveTargetId: string;
-  voicingMidi: number[];
-  seventhVoicingMidi: number[];
-  scale: ChordScaleSpec;
-}
-
-/**
- * ダイアトニック7和音に加えて、同主短調からの借用和音と
- * セカンダリー・ドミナント（V7/vi, V7/ii）を重力場ノードとして生成する。
- */
 export function buildGravityNodes(
   keyPc: number,
   mode: ScaleMode,
@@ -578,7 +564,6 @@ export function buildGravityNodes(
     };
   });
 
-  // V7/vi（III7）と V7/ii（VI7）を衛星として追加
   const secondarySpecs: Array<{
     id: string;
     roman: string;
@@ -623,4 +608,47 @@ export function buildGravityNodes(
   });
 
   return [...diatonicNodes, ...borrowedNodes, ...secondaryNodes];
+}
+
+export function getChordScaleNotes(
+  chord: Pick<DiatonicChord, 'rootPc' | 'scale'>,
+  includeAvoid = true
+): Array<{ pc: number; name: string; role: 'chord' | 'tension' | 'avoid' }> {
+  const chordSet = new Set(chord.scale.chordToneOffsets.map((o) => (chord.rootPc + o) % 12));
+  const avoidSet = new Set(chord.scale.avoidOffsets.map((o) => (chord.rootPc + o) % 12));
+
+  return chord.scale.intervals
+    .map((offset) => {
+      const pc = (chord.rootPc + offset) % 12;
+      const isAvoid = avoidSet.has(pc);
+      const isChordTone = chordSet.has(pc);
+      const role: 'chord' | 'tension' | 'avoid' = isAvoid
+        ? 'avoid'
+        : isChordTone
+          ? 'chord'
+          : 'tension';
+      return { pc, name: noteNameFromPc(pc), role };
+    })
+    .filter((n) => includeAvoid || n.role !== 'avoid');
+}
+
+export function computeVoiceLeadingCost(prevMidi: number[], nextMidi: number[]): {
+  sharedCount: number;
+  totalSemitoneMove: number;
+} {
+  const prevSet = new Set(prevMidi.map((m) => ((m % 12) + 12) % 12));
+  const nextSet = new Set(nextMidi.map((m) => ((m % 12) + 12) % 12));
+
+  let sharedCount = 0;
+  for (const pc of prevSet) {
+    if (nextSet.has(pc)) sharedCount += 1;
+  }
+
+  const len = Math.min(prevMidi.length, nextMidi.length);
+  let totalSemitoneMove = 0;
+  for (let i = 0; i < len; i += 1) {
+    totalSemitoneMove += Math.abs(nextMidi[i] - prevMidi[i]);
+  }
+
+  return { sharedCount, totalSemitoneMove };
 }
