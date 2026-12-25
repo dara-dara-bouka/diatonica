@@ -4,28 +4,35 @@ import ChordGravity from '../components/ChordGravity.tsx';
 ---
 
 <BaseLayout
-  title="CHORD GRAVITY — TONAL FIELD"
-  description="Tonic / Subdominant / Dominant の重力場と五度圏オーロラでコード進行・テンション・ボイスリーディングを体感するプレイグラウンド。"
+  title="CHORD GRAVITY — DIATONICA"
+  description="Tonic / Subdominant / Dominant の重力場と外周の借用・二次ドミナントでコード進行・テンション・ボイスリーディングを確かめる画面。"
 >
   <section class="page-head">
-    <p class="eyebrow">FEATURED LAB</p>
     <h1>CHORD GRAVITY</h1>
     <p>
-      プリセットを選ぶか惑星をクリックして軌道を描き、再生しながらコードスケール・アボイドノート・声部連結の変化を確認できます。
+      プリセットを選ぶかノードをクリックして軌道を描き、再生しながらコードスケール・アボイドノート・声部連結の変化を確認できます。
     </p>
   </section>
 
   <ChordGravity client:only="react" />
 
   <style>
-    .page-head { margin-bottom: 1.25rem; }
-    .eyebrow {
-      margin: 0 0 0.3rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      color: rgb(var(--key-rgb));
+    .page-head {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0 0 0.4rem; font-size: clamp(1.7rem, 4vw, 2.5rem); }
-    p { margin: 0; color: var(--muted); line-height: 1.65; max-width: 68ch; }
+    h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      letter-spacing: -0.01em;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 68ch;
+      font-size: 0.94rem;
+    }
   </style>
 </BaseLayout>

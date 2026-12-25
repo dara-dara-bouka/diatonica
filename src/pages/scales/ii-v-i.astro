@@ -3,8 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="04 実践 ii → V → I — TONAL FIELD"
-  description="Dm7 → G7 → Cmaj7 の声部連結、ガイドトーンの受け渡し、転調時のバトンタッチまでを深く読む最終章。"
+  title="04 実践 ii → V → I — DIATONICA"
+  description="Dm7 → G7 → Cmaj7 の声部連結、ガイドトーンの受け渡し、転調時のバトンタッチまでを深く読むレッスン。"
 >
   <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
 
@@ -12,16 +12,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <nav class="back"><a href="/scales">← レッスン一覧</a></nav>
 
     <header class="chapter-opening">
-      <p class="kicker">CHAPTER 04 · DEEP READING</p>
+      <p class="num-label">04</p>
       <h1>実践: ii → V → I でスケールを切り替える</h1>
       <p class="deck">
         SD → D → T の流れが最も短くまとまった形が <code>Dm7 → G7 → Cmaj7</code> です。
-        どの音を残し、どのガイドトーンを半音で滑らせるかを4段階深く追います。
+        どの音を残し、どのガイドトーンを半音で滑らせるかを深く追います。
       </p>
     </header>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 01 · SD の助走</span>
+      <span class="depth">01 · SD の助走</span>
       <h2>1. Dm7（SD）— Dorian で息を整える</h2>
       <p>
         まだ解決を急ぎません。9度（E）や11度（G）で空間を広げつつ、次の <code>G7</code> へ向かう小さな着地点を探します。
@@ -33,7 +33,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 02 · D の圧力</span>
+      <span class="depth">02 · D の圧力</span>
       <h2>2. G7（D）— Mixolydian で引力を強める</h2>
       <p>
         主音へ戻す圧力が立ち上がります。基本の Mixolydian で丸く収めるか、緊張を研ぎ澄ますかは曲の温度次第です。
@@ -45,7 +45,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 03 · T への着地</span>
+      <span class="depth">03 · T への着地</span>
       <h2>3. Cmaj7（T）— Ionian に着地する</h2>
       <p>
         張っていた糸がゆるむ場所です。4度の <code>F</code> を引きずらず、3度（E）や7度（B）、9度（D）で余韻を残します。
@@ -58,7 +58,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 04 · スケールを捨てる瞬間</span>
+      <span class="depth">04 · スケールを捨てる瞬間</span>
       <h2>4. 「切り替え」を意識しなくなったら次へ進む</h2>
       <p>
         最初は「小節ごとに Dorian → Mixolydian → Ionian と脳内で切り替える」作業が必要です。
@@ -67,7 +67,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 05 · 重力場への接続</span>
+      <span class="depth">05 · 重力場への接続</span>
       <h2>読み終えたら、CHORD GRAVITY で確かめる</h2>
       <p>
         言葉で掴んだ軌道とボイスリーディングを、そのまま CHORD GRAVITY で眺めてみてください。
@@ -95,7 +95,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     const updateProgress = () => {
       if (!bar) return;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.width = `${max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0}%`;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = `${pct}%`;
     };
     window.addEventListener('scroll', updateProgress, { passive: true });
     updateProgress();
@@ -120,12 +121,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .scroll-essay { max-width: 62ch; margin: 0 auto; padding: 2rem 0 5rem; }
     .back a { color: var(--muted); text-decoration: none; font-size: 0.86rem; }
     .chapter-opening { padding: 2.2rem 0 3.5rem; border-bottom: 1px solid var(--border); }
-    .kicker { margin: 0 0 0.8rem; font-size: 0.75rem; letter-spacing: 0.18em; color: var(--accent-sd); }
+    .num-label { margin: 0 0 0.7rem; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     h1 { margin: 0 0 1.2rem; font-size: clamp(1.9rem, 4.5vw, 2.75rem); line-height: 1.2; }
     .deck { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
     .deck code { color: var(--text); }
-    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-    .depth { display: block; font-size: 0.74rem; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.55rem; }
+    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid var(--border); }
+    .depth { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.55rem; font-variant-numeric: tabular-nums; }
     .prose-block h2 { margin: 0 0 1.1rem; font-size: 1.42rem; }
     .prose-block p { margin: 0 0 1.3rem; color: var(--muted); font-size: 1rem; line-height: 2.02; }
     .prose-block p:last-child { margin-bottom: 0; }

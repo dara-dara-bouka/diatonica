@@ -16,15 +16,13 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
 ---
 
 <BaseLayout
-  title="定番進行と機能和声 — TONAL FIELD"
+  title="定番進行と機能和声 — DIATONICA"
   description="王道進行・丸サ進行・カノン進行・Jazz II-V-I・マイナー循環を機能和声（T / SD / D）で読み解き、そのまま CHORD GRAVITY の軌道へロードできます。"
 >
   <section class="page-head">
-    <p class="eyebrow">HARMONIC PROGRESSIONS</p>
     <h1>定番進行と機能和声</h1>
     <p>
-      進行ごとの T（トニック）・SD（サブドミナント）・D（ドミナント）の流れを確認し、試聴または
-      <strong>CHORD GRAVITY</strong> への軌道ロードへ進めます。
+      進行ごとの T・SD・D の流れを確認し、試聴または CHORD GRAVITY への軌道ロードへ進めます。
     </p>
   </section>
 
@@ -146,17 +144,15 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
   </script>
 
   <style>
-    .page-head { margin-bottom: 1.25rem; }
-    .eyebrow {
-      margin: 0 0 0.3rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      color: var(--accent-sd);
+    .page-head {
+      margin-bottom: 1.4rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0 0 0.45rem; font-size: clamp(1.75rem, 4vw, 2.5rem); }
-    .page-head p { margin: 0; color: var(--muted); line-height: 1.65; max-width: 68ch; }
+    h1 { margin: 0 0 0.45rem; font-size: clamp(1.75rem, 4vw, 2.35rem); }
+    .page-head p { margin: 0; color: var(--muted); line-height: 1.7; max-width: 68ch; font-size: 0.94rem; }
 
-    .filter-bar { display: flex; gap: 0.45rem; margin-bottom: 1rem; }
+    .filter-bar { display: flex; gap: 0.45rem; margin-bottom: 1.1rem; }
     .filter-btn {
       background: var(--panel);
       color: var(--muted);
@@ -169,13 +165,13 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
     .filter-btn.is-active {
       color: var(--text);
       background: var(--panel-elevated);
-      border-color: rgba(251, 191, 36, 0.55);
+      border-color: rgba(var(--key-rgb), 0.55);
     }
 
-    .preset-list { display: grid; gap: 0.9rem; }
+    .preset-list { display: grid; gap: 0.85rem; }
     .preset-card {
       padding: 1.15rem 1.25rem;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
       background: var(--panel);
       border: 1px solid var(--border);
       display: flex;
@@ -183,8 +179,7 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
       gap: 1rem;
     }
     .preset-card.is-playing {
-      border-color: rgba(var(--key-rgb), 0.75);
-      box-shadow: 0 0 0 1px rgba(var(--key-rgb), 0.35);
+      border-color: rgba(var(--key-rgb), 0.8);
     }
     .preset-head {
       display: flex;
@@ -196,13 +191,13 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
     .mode-tag {
       display: inline-block;
       font-size: 0.7rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.12rem 0.55rem;
+      border-radius: var(--radius-sm);
+      padding: 0.1rem 0.5rem;
     }
-    .preset-head h2 { margin: 0.35rem 0 0.2rem; font-size: 1.25rem; }
+    .preset-head h2 { margin: 0.4rem 0 0.2rem; font-size: 1.2rem; }
     .subtitle { margin: 0; color: var(--muted); font-size: 0.88rem; }
 
     .preset-actions { display: flex; gap: 0.5rem; align-items: center; }
@@ -219,8 +214,10 @@ const getChord = (mode: 'major' | 'minor', degree: Degree) => {
       cursor: pointer;
     }
     .btn.primary {
-      background: rgba(var(--key-rgb), 0.18);
-      border-color: rgba(var(--key-rgb), 0.55);
+      background: rgb(var(--key-rgb));
+      color: #07110b;
+      border-color: transparent;
+      font-weight: 600;
     }
 
     .chain {

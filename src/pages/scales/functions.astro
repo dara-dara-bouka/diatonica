@@ -6,7 +6,7 @@ const chords = buildDiatonicChords(0, 'major', 4);
 ---
 
 <BaseLayout
-  title="01 機能和声 — TONAL FIELD"
+  title="01 機能和声 — DIATONICA"
   description="トニック・サブドミナント・ドミナントの物理的根拠、代理和音、借用和音による重力歪みまでを深く読むレッスン。"
 >
   <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
@@ -15,16 +15,16 @@ const chords = buildDiatonicChords(0, 'major', 4);
     <nav class="back"><a href="/scales">← レッスン一覧</a></nav>
 
     <header class="chapter-opening">
-      <p class="kicker">CHAPTER 01 · DEEP READING</p>
+      <p class="num-label">01</p>
       <h1>機能和声（T / SD / D）とダイアトニック</h1>
       <p class="deck">
         機能和声は「暗記すべき分類表」ではなく、音程の摩擦と解決のベクトルをまとめた地図です。
-        ここでは三和音・七の和音の構造から、代理和音、借用和音による重力歪みまで4段階深く潜ります。
+        ここでは三和音・七の和音の構造から、代理和音、借用和音による重力歪みまで深く潜ります。
       </p>
     </header>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 01 · 摩擦の正体</span>
+      <span class="depth">01 · 摩擦の正体</span>
       <h2>なぜ「帰着・展開・牽引」が生まれるのか</h2>
       <p>
         メジャースケール上の和音に差が出る最大の理由は、<strong>長三度・短三度・減五度（トライトーン）</strong>の配置です。
@@ -37,7 +37,7 @@ const chords = buildDiatonicChords(0, 'major', 4);
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 02 · 共通音による代理</span>
+      <span class="depth">02 · 共通音による代理</span>
       <h2>代理和音は「完全な別物」ではなく「影武者」</h2>
       <p>
         <code>I</code>（C E G）と <code>vi</code>（A C E）は構成音の3分の2を共有しています。
@@ -51,7 +51,7 @@ const chords = buildDiatonicChords(0, 'major', 4);
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 03 · ベースと上声の分離</span>
+      <span class="depth">03 · ベースと上声の分離</span>
       <h2>「機能」はコード名ではなく低音と声部の関係で決まる</h2>
       <p>
         同じ <code>IV</code>（Fmaj7）でも、ベースが <code>F</code> なら開けたサブドミナントですが、
@@ -64,7 +64,7 @@ const chords = buildDiatonicChords(0, 'major', 4);
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 04 · 平行調からの侵入</span>
+      <span class="depth">04 · 平行調からの侵入</span>
       <h2>借用和音（モーダル・インターチェンジ）で重力を歪ませる</h2>
       <p>
         同主短調（C Major に対する C Minor）から <code>♭VI</code>（Abmaj7）や <code>iv</code>（Fm7）を借りてくると、
@@ -82,7 +82,7 @@ const chords = buildDiatonicChords(0, 'major', 4);
     </section>
 
     <section class="prose-block">
-      <span class="depth">DEPTH 05 · 実戦の判断</span>
+      <span class="depth">05 · 実戦の判断</span>
       <h2>「機能を使わない」という選択ができるようになる</h2>
       <p>
         現代のポップスやループ主体の楽曲では、T→SD→D→T の進行形が明確に現れないこともあります。
@@ -152,11 +152,11 @@ const chords = buildDiatonicChords(0, 'major', 4);
     .scroll-essay { max-width: 62ch; margin: 0 auto; padding: 2rem 0 5rem; }
     .back a { color: var(--muted); text-decoration: none; font-size: 0.86rem; }
     .chapter-opening { padding: 2.2rem 0 3.5rem; border-bottom: 1px solid var(--border); }
-    .kicker { margin: 0 0 0.8rem; font-size: 0.75rem; letter-spacing: 0.18em; color: var(--accent-t); }
+    .num-label { margin: 0 0 0.7rem; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     h1 { margin: 0 0 1.2rem; font-size: clamp(1.9rem, 4.5vw, 2.75rem); line-height: 1.2; }
     .deck { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
-    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-    .depth { display: block; font-size: 0.74rem; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.55rem; }
+    .prose-block { padding: 3.6rem 0; border-bottom: 1px solid var(--border); }
+    .depth { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.55rem; font-variant-numeric: tabular-nums; }
     .prose-block h2 { margin: 0 0 1.15rem; font-size: 1.42rem; line-height: 1.35; }
     .prose-block p { margin: 0 0 1.35rem; color: var(--muted); font-size: 1rem; line-height: 2.02; }
     .prose-block p:last-child { margin-bottom: 0; }

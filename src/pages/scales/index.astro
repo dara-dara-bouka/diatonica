@@ -27,26 +27,25 @@ const chapters = [
     slug: 'ii-v-i',
     num: '04',
     title: '実践: ii → V → I のスケール切り替え',
-    body: 'SD → D → T の短い循環の中で、スケールをどう引き継ぐか。読み終えたら重力場へ渡します。',
+    body: 'SD → D → T の短い循環の中で、スケールをどう引き継ぐか。読み終えたら次の章へ渡します。',
     meta: '約6分 · 実践',
   },
   {
     slug: 'borrowed-secondary',
     num: '05',
     title: '借用和音と二次ドミナント',
-    body: '同主短調からの借用和音とセカンダリー・ドミナントで、ダイアトニックの外側から重力を広げる読み物です。',
+    body: '同主短調からの借用和音とセカンダリー・ドミナントで、ダイアトニックの外側から重力を広げます。',
     meta: '約7分 · 拡張',
   },
 ];
 ---
 
 <BaseLayout
-  title="スケール＆和声レッスン — TONAL FIELD"
-  description="余白とスクロールを活かした読み物コース。機能和声、テンションとアボイド、7つのモード、II-V-I 実践を順に学びます。"
+  title="スケール＆和声レッスン — DIATONICA"
+  description="余白とスクロールを活かした読み物コース。機能和声、テンションとアボイド、7つのモード、II-V-I 実践、借用和音と二次ドミナントを順に学びます。"
 >
   <article class="reading-index">
     <header class="intro">
-      <p class="kicker">TONAL FIELD · LESSON NOTES</p>
       <h1>コードスケールを、<br />順番に読み解く。</h1>
       <p>
         ここは演奏ツールではなく、静かにスクロールして読むためのノートです。
@@ -79,31 +78,25 @@ const chapters = [
     .reading-index {
       max-width: 64ch;
       margin: 0 auto;
-      padding: 2.5rem 0 4rem;
+      padding: 2rem 0 4rem;
     }
-    .intro { margin-bottom: 3rem; }
-    .kicker {
-      margin: 0 0 1rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.18em;
-      color: var(--accent-t);
-    }
+    .intro { margin-bottom: 2.75rem; }
     h1 {
-      margin: 0 0 1.25rem;
-      font-size: clamp(2rem, 5vw, 3rem);
+      margin: 0 0 1.2rem;
+      font-size: clamp(2rem, 5vw, 2.9rem);
       line-height: 1.18;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
-    .intro p:last-child {
+    .intro p {
       margin: 0;
       color: var(--muted);
-      font-size: 1.02rem;
+      font-size: 1rem;
       line-height: 1.95;
     }
     .rule {
       border: 0;
       border-top: 1px solid var(--border);
-      margin: 0 0 1rem;
+      margin: 0;
     }
     .stream { list-style: none; padding: 0; margin: 0; }
     .stream-item a {
@@ -111,13 +104,11 @@ const chapters = [
       grid-template-columns: 3.2rem minmax(0, 1fr) auto;
       gap: 1.25rem;
       align-items: start;
-      padding: 2.25rem 0.5rem;
+      padding: 2.2rem 0.4rem;
       border-bottom: 1px solid var(--border);
       text-decoration: none;
-      transition: padding-left 0.2s ease, border-color 0.2s ease;
     }
     .stream-item a:hover {
-      padding-left: 1rem;
       border-bottom-color: rgba(var(--key-rgb), 0.55);
     }
     .num {
@@ -127,8 +118,8 @@ const chapters = [
       font-variant-numeric: tabular-nums;
     }
     .meta { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
-    .copy h2 { margin: 0 0 0.65rem; font-size: 1.35rem; line-height: 1.35; }
-    .copy p { margin: 0; color: var(--muted); font-size: 0.96rem; line-height: 1.85; }
-    .arrow { color: var(--muted); font-size: 1.1rem; padding-top: 1.4rem; }
+    .copy h2 { margin: 0 0 0.6rem; font-size: 1.32rem; line-height: 1.35; }
+    .copy p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.85; }
+    .arrow { color: var(--muted); font-size: 1.1rem; padding-top: 1.35rem; }
   </style>
 </BaseLayout>
