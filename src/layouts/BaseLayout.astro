@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+
 export interface Props {
   title: string;
   description?: string;
@@ -55,9 +57,43 @@ const isActive = (href: string) =>
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+
+    <ClientRouter />
+
+    <script is:inline>
+      (() => {
+        const STORAGE_KEY = 'diatonica:key-theme';
+        const applySavedKeyRgb = (targetDoc = document) => {
+          try {
+            const raw = sessionStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.rgb === 'string' && parsed.rgb.trim()) {
+              targetDoc.documentElement.style.setProperty('--key-rgb', parsed.rgb);
+            }
+          } catch {
+            // ignore storage errors
+          }
+        };
+
+        applySavedKeyRgb(document);
+
+        document.addEventListener('astro:before-swap', (ev) => {
+          if (ev.newDocument) {
+            applySavedKeyRgb(ev.newDocument);
+          }
+        });
+        document.addEventListener('astro:after-swap', () => {
+          applySavedKeyRgb(document);
+        });
+        window.addEventListener('pageshow', () => {
+          applySavedKeyRgb(document);
+        });
+      })();
+    </script>
   </head>
   <body>
-    <header class="site-header">
+    <header class="site-header" transition:persist="site-header">
       <div class="header-inner">
         <a class="brand" href="/">
           <span class="brand-mark" aria-hidden="true"></span>
@@ -80,11 +116,11 @@ const isActive = (href: string) =>
       </div>
     </header>
 
-    <main class="site-main">
+    <main class="site-main" transition:animate="fade">
       <slot />
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" transition:persist="site-footer">
       <div class="footer-inner">
         <span>DIATONICA — Playable Harmony &amp; Scale Platform</span>
         <span>Featured Lab: CHORD GRAVITY</span>
@@ -92,11 +128,31 @@ const isActive = (href: string) =>
     </footer>
 
     <script>
+      const STORAGE_KEY = 'diatonica:key-theme';
+
       window.addEventListener('chordgravity:keychange', (event) => {
-        const customEvent = event as CustomEvent<{ rgb?: string }>;
-        const rgb = customEvent.detail?.rgb;
-        if (rgb) {
-          document.documentElement.style.setProperty('--key-rgb', rgb);
+        const customEvent = event as CustomEvent<{
+          keyPc?: number;
+          rgb?: string;
+          hue?: number;
+          cofIndex?: number;
+        }>;
+        const detail = customEvent.detail;
+        if (!detail?.rgb) return;
+
+        document.documentElement.style.setProperty('--key-rgb', detail.rgb);
+        try {
+          sessionStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              keyPc: detail.keyPc ?? 0,
+              rgb: detail.rgb,
+              hue: detail.hue,
+              cofIndex: detail.cofIndex,
+            })
+          );
+        } catch {
+          // ignore storage errors
         }
       });
     </script>
@@ -141,6 +197,42 @@ const isActive = (href: string) =>
           'Hiragino Sans', 'Noto Sans JP', sans-serif;
         -webkit-font-smoothing: antialiased;
         transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 0.34s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      ::view-transition-old(root) {
+        animation-name: diatonica-fade-out;
+      }
+
+      ::view-transition-new(root) {
+        animation-name: diatonica-fade-in;
+      }
+
+      @keyframes diatonica-fade-out {
+        from {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+      }
+
+      @keyframes diatonica-fade-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
 
       a {

@@ -23,6 +23,23 @@ interface NodeLayout {
 
 type ClickMode = 'route' | 'inspect';
 
+const STORAGE_KEY = 'diatonica:key-theme';
+
+function getInitialKeyPc(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as { keyPc?: unknown };
+    if (typeof parsed.keyPc === 'number' && parsed.keyPc >= 0 && parsed.keyPc < 12) {
+      return parsed.keyPc;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 0;
+}
+
 const FUNCTION_COLOR: Record<HarmonicFunction, string> = {
   T: '#7dd3fc',
   SD: '#fbbf24',
@@ -115,7 +132,7 @@ export default function ChordGravity() {
     return getInitialPreset(params.get('preset'));
   }, []);
 
-  const [keyPc, setKeyPc] = useState<number>(0);
+  const [keyPc, setKeyPc] = useState<number>(() => getInitialKeyPc());
   const [mode, setMode] = useState<ScaleMode>(initialPreset.mode);
   const [useSeventh, setUseSeventh] = useState<boolean>(true);
   const [showOuterOrbit, setShowOuterOrbit] = useState<boolean>(true);
@@ -143,9 +160,30 @@ export default function ChordGravity() {
       st.blend = 0;
       st.ripple = 0;
     }
+
+    document.documentElement.style.setProperty('--key-rgb', keyTheme.rgb);
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          keyPc,
+          rgb: keyTheme.rgb,
+          hue: keyTheme.hue,
+          cofIndex: keyTheme.cofIndex,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+
     window.dispatchEvent(
       new CustomEvent('chordgravity:keychange', {
-        detail: { keyPc, rgb: keyTheme.rgb, hue: keyTheme.hue, cofIndex: keyTheme.cofIndex },
+        detail: {
+          keyPc,
+          rgb: keyTheme.rgb,
+          hue: keyTheme.hue,
+          cofIndex: keyTheme.cofIndex,
+        },
       })
     );
   }, [keyPc, keyTheme.rgb, keyTheme.hue, keyTheme.cofIndex]);
