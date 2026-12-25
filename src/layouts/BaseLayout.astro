@@ -42,8 +42,12 @@ const isActive = (href: string) =>
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      id="dynamic-favicon"
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2322c55e' stroke-width='4.5'/%3E%3Ccircle cx='32' cy='12' r='4.5' fill='%237dd3fc'/%3E%3Ccircle cx='49.3' cy='42' r='4.5' fill='%23f472b6'/%3E%3Ccircle cx='14.7' cy='42' r='4.5' fill='%23fbbf24'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23eef2ff'/%3E%3C/svg%3E"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DIATONICA" />
@@ -63,6 +67,28 @@ const isActive = (href: string) =>
     <script is:inline>
       (() => {
         const STORAGE_KEY = 'diatonica:key-theme';
+
+        const rgbToHex = (rgbStr) => {
+          const parts = String(rgbStr || '34, 197, 94')
+            .split(',')
+            .map((n) => Number(n.trim()));
+          if (parts.length !== 3 || !parts.every((n) => Number.isFinite(n))) {
+            return '#22c55e';
+          }
+          return (
+            '#' +
+            parts
+              .map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'))
+              .join('')
+          );
+        };
+
+        const buildFaviconDataUri = (rgbStr) => {
+          const hex = rgbToHex(rgbStr);
+          const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0b0d12'/><circle cx='32' cy='32' r='20' fill='none' stroke='${hex}' stroke-width='4.5'/><circle cx='32' cy='12' r='4.5' fill='#7dd3fc'/><circle cx='49.3' cy='42' r='4.5' fill='#f472b6'/><circle cx='14.7' cy='42' r='4.5' fill='#fbbf24'/><circle cx='32' cy='32' r='5' fill='#eef2ff'/></svg>`;
+          return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+        };
+
         const applySavedKeyRgb = (targetDoc = document) => {
           try {
             const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -70,9 +96,20 @@ const isActive = (href: string) =>
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed.rgb === 'string' && parsed.rgb.trim()) {
               targetDoc.documentElement.style.setProperty('--key-rgb', parsed.rgb);
+              const link = targetDoc.getElementById('dynamic-favicon') || document.getElementById('dynamic-favicon');
+              if (link) {
+                link.setAttribute('href', buildFaviconDataUri(parsed.rgb));
+              }
             }
           } catch {
             // ignore storage errors
+          }
+        };
+
+        window.__diatonicaSetFaviconRgb = (rgbStr) => {
+          const link = document.getElementById('dynamic-favicon');
+          if (link) {
+            link.setAttribute('href', buildFaviconDataUri(rgbStr));
           }
         };
 
@@ -141,6 +178,12 @@ const isActive = (href: string) =>
         if (!detail?.rgb) return;
 
         document.documentElement.style.setProperty('--key-rgb', detail.rgb);
+        const setFavicon = (window as unknown as { __diatonicaSetFaviconRgb?: (rgb: string) => void })
+          .__diatonicaSetFaviconRgb;
+        if (setFavicon) {
+          setFavicon(detail.rgb);
+        }
+
         try {
           sessionStorage.setItem(
             STORAGE_KEY,
