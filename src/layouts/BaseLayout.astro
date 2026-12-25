@@ -42,6 +42,13 @@ const isActive = (href: string) =>
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <link
       id="dynamic-favicon"
       rel="icon"
@@ -96,7 +103,9 @@ const isActive = (href: string) =>
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed.rgb === 'string' && parsed.rgb.trim()) {
               targetDoc.documentElement.style.setProperty('--key-rgb', parsed.rgb);
-              const link = targetDoc.getElementById('dynamic-favicon') || document.getElementById('dynamic-favicon');
+              const link =
+                targetDoc.getElementById('dynamic-favicon') ||
+                document.getElementById('dynamic-favicon');
               if (link) {
                 link.setAttribute('href', buildFaviconDataUri(parsed.rgb));
               }
@@ -178,8 +187,9 @@ const isActive = (href: string) =>
         if (!detail?.rgb) return;
 
         document.documentElement.style.setProperty('--key-rgb', detail.rgb);
-        const setFavicon = (window as unknown as { __diatonicaSetFaviconRgb?: (rgb: string) => void })
-          .__diatonicaSetFaviconRgb;
+        const setFavicon = (
+          window as unknown as { __diatonicaSetFaviconRgb?: (rgb: string) => void }
+        ).__diatonicaSetFaviconRgb;
         if (setFavicon) {
           setFavicon(detail.rgb);
         }
@@ -217,6 +227,7 @@ const isActive = (href: string) =>
         --radius-md: 12px;
         --radius-lg: 18px;
         --max-w: 1120px;
+        --font-sans: 'Space Grotesk', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
       }
 
       *,
@@ -235,11 +246,51 @@ const isActive = (href: string) =>
           radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.08), transparent 42%),
           var(--bg);
         color: var(--text);
-        font-family:
-          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-          'Hiragino Sans', 'Noto Sans JP', sans-serif;
+        font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
         transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+
+      /* カスタム select（ブラウザデフォルトの見た目を回避） */
+      select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-color: var(--panel-elevated);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4bd' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.6rem center;
+        background-size: 13px;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.4rem 2.1rem 0.4rem 0.7rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      select:hover {
+        border-color: rgba(var(--key-rgb), 0.55);
+        background-color: #1e2638;
+      }
+
+      select:focus-visible {
+        outline: none;
+        border-color: rgb(var(--key-rgb));
+        box-shadow: 0 0 0 3px rgba(var(--key-rgb), 0.22);
+      }
+
+      select option {
+        background-color: #121621;
+        color: #eef2ff;
       }
 
       ::view-transition-old(root),
@@ -310,8 +361,8 @@ const isActive = (href: string) =>
         gap: 0.6rem;
         text-decoration: none;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        font-size: 0.92rem;
+        letter-spacing: 0.1em;
+        font-size: 0.94rem;
       }
 
       .brand-mark {
