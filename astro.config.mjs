@@ -2,6 +2,6 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 
 export default defineConfig({
-  site: 'https://diatonica.com',
+  site: 'https://diatonica.vercel.app',
   integrations: [react()],
 });
